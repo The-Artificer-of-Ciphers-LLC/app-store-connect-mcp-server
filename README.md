@@ -285,7 +285,7 @@ List accessibility declarations for an app (`GET /v1/apps/{id}/accessibilityDecl
 Get a specific accessibility declaration (`GET /v1/accessibilityDeclarations/{id}`).
 
 **Parameters:**
-- `declarationId` (required): The ID of the accessibility declaration
+- `accessibilityDeclarationId` (required): The ID of the accessibility declaration
 
 #### `create_accessibility_declaration`
 Create an accessibility declaration (`POST /v1/accessibilityDeclarations`).
@@ -299,7 +299,7 @@ Create an accessibility declaration (`POST /v1/accessibilityDeclarations`).
 Update or publish an accessibility declaration (`PATCH /v1/accessibilityDeclarations/{id}`).
 
 **Parameters:**
-- `declarationId` (required): The ID of the accessibility declaration
+- `accessibilityDeclarationId` (required): The ID of the accessibility declaration
 - `publish` (optional): Boolean to publish the declaration
 - Any `supports*` boolean flags (optional)
 
@@ -307,7 +307,7 @@ Update or publish an accessibility declaration (`PATCH /v1/accessibilityDeclarat
 Delete a draft accessibility declaration (`DELETE /v1/accessibilityDeclarations/{id}`).
 
 **Parameters:**
-- `declarationId` (required): The ID of the accessibility declaration
+- `accessibilityDeclarationId` (required): The ID of the accessibility declaration
 
 ---
 
@@ -324,7 +324,7 @@ List App Store tags for an app (`GET /v1/apps/{id}/appTags`).
 Update visibility of an app tag (`PATCH /v1/appTags/{id}`).
 
 **Parameters:**
-- `tagId` (required): The ID of the app tag
+- `appTagId` (required): The ID of the app tag
 - `visibleInAppStore` (required): Boolean visibility flag
 
 ---
@@ -512,10 +512,7 @@ Create a new analytics report request for an app.
 
 **Parameters:**
 - `appId` (required): The app ID
-- `accessType` (required): `ONGOING` or `ONE_TIME_SNAPSHOT`
-- `frequency` (optional): `DAILY`, `WEEKLY`, `MONTHLY`
-- `startDate` (optional): Start date (`YYYY-MM-DD`)
-- `endDate` (optional): End date (`YYYY-MM-DD`)
+- `accessType` (optional): `ONGOING` or `ONE_TIME_SNAPSHOT` (default: `ONGOING`)
 
 #### `list_analytics_reports`
 Get available analytics reports for a request.
@@ -536,7 +533,7 @@ Get segments for a specific analytics report.
 Download data from an analytics report segment.
 
 **Parameters:**
-- `url` (required): The segment download URL
+- `segmentUrl` (required): The segment download URL
 
 ---
 
@@ -548,10 +545,10 @@ Both tools automatically decompress `application/a-gzip` responses into TSV text
 Download sales and trends reports.
 
 **Parameters:**
-- `frequency` (required): `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`
 - `reportDate` (required): Date in appropriate format
-- `reportType` (required): `SALES`, `SUBSCRIPTION`, `SUBSCRIPTION_EVENT`, `SUBSCRIBER`, `NEWSSTAND`, `PREORDER`
-- `reportSubType` (required): `SUMMARY` or `DETAILED`
+- `frequency` (optional): `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` (default: `MONTHLY`)
+- `reportType` (optional): `SALES`, `SUBSCRIPTION`, `SUBSCRIPTION_EVENT`, `SUBSCRIBER`, `NEWSSTAND`, `PREORDER` (default: `SALES`)
+- `reportSubType` (optional): `SUMMARY` or `DETAILED` (default: `SUMMARY`)
 - `vendorNumber` (optional): Override default vendor number
 - `version` (optional): Report version filter (`filter[version]`, e.g., `1_0`, `1_1`)
 

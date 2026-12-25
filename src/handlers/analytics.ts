@@ -11,6 +11,7 @@ import {
   SalesReportType,
   SalesReportSubType,
   SalesReportFrequency,
+  FinanceReportType,
   SalesReportFilters,
   FinanceReportFilters
 } from '../types/index.js';
@@ -96,19 +97,21 @@ export class AnalyticsHandlers {
     reportSubType?: SalesReportSubType;
     frequency?: SalesReportFrequency;
     reportDate: string;
+    version?: string;
   }): Promise<SalesReportResponse> {
-    const { 
-      vendorNumber = this.config?.vendorNumber, 
-      reportType = "SALES", 
-      reportSubType = "SUMMARY", 
-      frequency = "MONTHLY", 
-      reportDate 
+    const {
+      vendorNumber = this.config?.vendorNumber,
+      reportType = "SALES",
+      reportSubType = "SUMMARY",
+      frequency = "MONTHLY",
+      reportDate,
+      version
     } = args;
-    
+
     if (!vendorNumber) {
       throw new Error('Vendor number is required. Please provide it as an argument or set APP_STORE_CONNECT_VENDOR_NUMBER environment variable.');
     }
-    
+
     validateRequired({ reportDate }, ['reportDate']);
 
     const filters: SalesReportFilters = {
@@ -116,31 +119,36 @@ export class AnalyticsHandlers {
       reportType,
       reportSubType,
       frequency,
-      vendorNumber
+      vendorNumber,
+      ...(version !== undefined && { version })
     };
 
-    return this.client.get<SalesReportResponse>('/salesReports', buildFilterParams(filters));
+    const data = await this.client.downloadReport('/salesReports', buildFilterParams(filters));
+    return { data };
   }
 
   async downloadFinanceReport(args: {
     vendorNumber?: string;
     reportDate: string;
     regionCode: string;
+    reportType: FinanceReportType;
   }): Promise<FinanceReportResponse> {
-    const { vendorNumber = this.config?.vendorNumber, reportDate, regionCode } = args;
-    
+    const { vendorNumber = this.config?.vendorNumber, reportDate, regionCode, reportType } = args;
+
     if (!vendorNumber) {
       throw new Error('Vendor number is required. Please provide it as an argument or set APP_STORE_CONNECT_VENDOR_NUMBER environment variable.');
     }
-    
-    validateRequired({ reportDate, regionCode }, ['reportDate', 'regionCode']);
+
+    validateRequired({ reportDate, regionCode, reportType }, ['reportDate', 'regionCode', 'reportType']);
 
     const filters: FinanceReportFilters = {
       reportDate,
       regionCode,
+      reportType,
       vendorNumber
     };
 
-    return this.client.get<FinanceReportResponse>('/financeReports', buildFilterParams(filters));
+    const data = await this.client.downloadReport('/financeReports', buildFilterParams(filters));
+    return { data };
   }
 }

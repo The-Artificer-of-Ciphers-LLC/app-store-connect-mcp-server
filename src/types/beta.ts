@@ -1,3 +1,5 @@
+import type { JsonApiRelationship } from './common.js';
+
 export interface BetaGroup {
   id: string;
   type: string;
@@ -7,8 +9,24 @@ export interface BetaGroup {
     publicLinkEnabled: boolean;
     publicLinkId?: string;
     publicLinkLimit?: number;
+    publicLinkLimitEnabled?: boolean;
+    publicLink?: string;
+    hasAccessToAllBuilds?: boolean;
+    feedbackEnabled?: boolean;
     createdDate: string;
   };
+  relationships?: {
+    app?: JsonApiRelationship<'apps'>;
+    betaTesters?: JsonApiRelationship<'betaTesters'>;
+    builds?: JsonApiRelationship<'builds'>;
+  };
+}
+
+export interface BetaGroupFilters {
+  app?: string;
+  isInternalGroup?: boolean;
+  name?: string;
+  publicLinkEnabled?: boolean;
 }
 
 export interface BetaTester {
@@ -19,16 +37,32 @@ export interface BetaTester {
     lastName: string;
     email: string;
     inviteType: string;
-    betaGroups?: BetaGroup[];
+    state?: string;
+  };
+  relationships?: {
+    appDevices?: JsonApiRelationship<'appDevices'>;
+    apps?: JsonApiRelationship<'apps'>;
+    betaGroups?: JsonApiRelationship<'betaGroups'>;
+    builds?: JsonApiRelationship<'builds'>;
   };
 }
 
 export interface ListBetaGroupsResponse {
   data: BetaGroup[];
+  included?: any[];
 }
 
 export interface ListBetaTestersResponse {
   data: BetaTester[];
+  included?: any[];
+}
+
+export interface BetaTesterResponse {
+  data: BetaTester;
+  included?: any[];
+  links?: {
+    self?: string;
+  };
 }
 
 export interface AddTesterRequest {

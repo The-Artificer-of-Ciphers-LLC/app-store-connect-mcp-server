@@ -6,6 +6,12 @@ export interface App {
     bundleId: string;
     sku: string;
     primaryLocale: string;
+    isOrEverWasMadeForKids?: boolean;
+    subscriptionStatusUrl?: string;
+    subscriptionStatusUrlVersion?: string;
+    subscriptionStatusUrlForSandbox?: string;
+    subscriptionStatusUrlVersionForSandbox?: string;
+    contentRightsDeclaration?: string;
   };
 }
 
@@ -18,18 +24,33 @@ export interface AppInfoResponse {
   included?: any[];
 }
 
-export type AppIncludeOptions = 
-  | "appClips"
-  | "appInfos"
-  | "appStoreVersions"
-  | "availableTerritories"
-  | "betaAppReviewDetail"
-  | "betaGroups"
-  | "betaLicenseAgreement"
-  | "builds"
-  | "endUserLicenseAgreement"
-  | "gameCenterEnabledVersions"
-  | "inAppPurchases"
-  | "preOrder"
-  | "prices"
-  | "reviewSubmissions";
+export const APP_INCLUDE_OPTIONS = [
+  'appClips',
+  'appCustomProductPages',
+  'appEncryptionDeclarations',
+  'appEvents',
+  'appInfos',
+  'appStoreIcon',
+  'appStoreVersionExperimentsV2',
+  'appStoreVersions',
+  'betaAppLocalizations',
+  'betaAppReviewDetail',
+  'betaGroups',
+  'betaLicenseAgreement',
+  'builds',
+  'ciProduct',
+  'endUserLicenseAgreement',
+  'gameCenterDetail',
+  'gameCenterEnabledVersions',
+  'inAppPurchases',
+  'inAppPurchasesV2',
+  'preReleaseVersions',
+  'promotedPurchases',
+  'retentionMessages',
+  'reviewSubmissions',
+  'subscriptionGracePeriod',
+  'subscriptionGroups',
+  'androidToIosAppMappingDetails',
+] as const;
+
+export type AppIncludeOptions = (typeof APP_INCLUDE_OPTIONS)[number];

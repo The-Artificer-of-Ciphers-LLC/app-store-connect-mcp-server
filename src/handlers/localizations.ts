@@ -19,6 +19,7 @@ export class LocalizationHandlers {
     filter?: {
       platform?: string;
       versionString?: string;
+      appVersionState?: string;
       appStoreState?: string;
     };
   }): Promise<ListAppStoreVersionsResponse> {
@@ -39,7 +40,9 @@ export class LocalizationHandlers {
       params['filter[versionString]'] = filter.versionString;
     }
     
-    if (filter?.appStoreState) {
+    if (filter?.appVersionState) {
+      params['filter[appVersionState]'] = filter.appVersionState;
+    } else if (filter?.appStoreState) {
       params['filter[appStoreState]'] = filter.appStoreState;
     }
     

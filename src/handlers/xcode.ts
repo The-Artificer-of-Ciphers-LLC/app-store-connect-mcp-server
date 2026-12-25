@@ -1,10 +1,3 @@
-import { exec } from 'child_process';
-import { promisify } from 'util';
-import { existsSync, statSync } from 'fs';
-import path from 'path';
-
-const execAsync = promisify(exec);
-
 export interface ListSchemesArgs {
   projectPath: string;
 }
@@ -14,13 +7,25 @@ export interface SchemeInfo {
   isShared: boolean;
 }
 
+export interface ListSchemesResponse {
+  projectPath: string;
+  projectType: 'workspace' | 'project';
+  schemes: SchemeInfo[];
+  totalSchemes: number;
+}
+
 export class XcodeHandlers {
-  async listSchemes(args: ListSchemesArgs): Promise<any> {
+  async listSchemes(args: ListSchemesArgs): Promise<ListSchemesResponse> {
     const { projectPath } = args;
 
     if (!projectPath) {
       throw new Error('Project path is required');
     }
+
+    const { exec } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const { existsSync, statSync } = await import('node:fs');
+    const execAsync = promisify(exec);
 
     if (!existsSync(projectPath)) {
       throw new Error(`Project path does not exist: ${projectPath}`);
@@ -39,7 +44,7 @@ export class XcodeHandlers {
     }
 
     try {
-      const command = isWorkspace 
+      const command = isWorkspace
         ? `xcodebuild -workspace "${projectPath}" -list`
         : `xcodebuild -project "${projectPath}" -list`;
 
@@ -50,19 +55,12 @@ export class XcodeHandlers {
       }
 
       const schemes = this.parseXcodebuildOutput(stdout);
-      
+
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify({
-              projectPath,
-              projectType: isWorkspace ? 'workspace' : 'project',
-              schemes,
-              totalSchemes: schemes.length
-            }, null, 2)
-          }
-        ]
+        projectPath,
+        projectType: isWorkspace ? 'workspace' : 'project',
+        schemes,
+        totalSchemes: schemes.length
       };
     } catch (error: any) {
       throw new Error(`Failed to list schemes: ${error.message}`);
@@ -76,21 +74,25 @@ export class XcodeHandlers {
 
     for (const line of lines) {
       const trimmedLine = line.trim();
-      
+
       if (trimmedLine === 'Schemes:') {
         inSchemesSection = true;
         continue;
       }
 
       if (inSchemesSection) {
-        if (trimmedLine === '' || trimmedLine.startsWith('Build Configurations:') || trimmedLine.startsWith('If no build configuration')) {
+        if (
+          trimmedLine === '' ||
+          trimmedLine.startsWith('Build Configurations:') ||
+          trimmedLine.startsWith('If no build configuration')
+        ) {
           break;
         }
 
         if (trimmedLine && !trimmedLine.startsWith('Information about project')) {
           const isShared = !trimmedLine.startsWith('    ');
           const schemeName = trimmedLine.trim();
-          
+
           if (schemeName) {
             schemes.push({
               name: schemeName,

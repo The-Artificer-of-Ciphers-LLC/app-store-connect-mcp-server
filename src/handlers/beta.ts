@@ -1,7 +1,8 @@
 import { AppStoreConnectClient } from '../services/index.js';
-import { 
-  ListBetaGroupsResponse, 
-  ListBetaTestersResponse, 
+import {
+  ListBetaGroupsResponse,
+  ListBetaTestersResponse,
+  BetaTesterResponse,
   AddTesterRequest,
   RemoveTesterRequest,
   ListBetaFeedbackScreenshotSubmissionsRequest,
@@ -18,13 +19,34 @@ export class BetaHandlers {
     this.appHandlers = new AppHandlers(client);
   }
 
-  async listBetaGroups(args: { limit?: number } = {}): Promise<ListBetaGroupsResponse> {
-    const { limit = 100 } = args;
-    
-    return this.client.get<ListBetaGroupsResponse>('/betaGroups', {
+  async listBetaGroups(args: {
+    limit?: number;
+    appId?: string;
+    isInternalGroup?: boolean;
+    name?: string;
+    publicLinkEnabled?: boolean;
+  } = {}): Promise<ListBetaGroupsResponse> {
+    const { limit = 100, appId, isInternalGroup, name, publicLinkEnabled } = args;
+
+    const params: Record<string, any> = {
       limit: sanitizeLimit(limit),
       include: 'app,betaTesters'
-    });
+    };
+
+    if (appId) {
+      params['filter[app]'] = appId;
+    }
+    if (isInternalGroup !== undefined) {
+      params['filter[isInternalGroup]'] = String(isInternalGroup);
+    }
+    if (name) {
+      params['filter[name]'] = name;
+    }
+    if (publicLinkEnabled !== undefined) {
+      params['filter[publicLinkEnabled]'] = String(publicLinkEnabled);
+    }
+
+    return this.client.get<ListBetaGroupsResponse>('/betaGroups', params);
   }
 
   async listGroupTesters(args: { 
@@ -45,7 +67,7 @@ export class BetaHandlers {
     email: string;
     firstName: string;
     lastName: string;
-  }): Promise<ListBetaTestersResponse> {
+  }): Promise<BetaTesterResponse> {
     const { groupId, email, firstName, lastName } = args;
     
     validateRequired(args, ['groupId', 'email', 'firstName', 'lastName']);
@@ -69,7 +91,7 @@ export class BetaHandlers {
       }
     };
 
-    return this.client.post<ListBetaTestersResponse>('/betaTesters', requestBody);
+    return this.client.post<BetaTesterResponse>('/betaTesters', requestBody);
   }
 
   async removeTesterFromGroup(args: {
@@ -229,13 +251,16 @@ export class BetaHandlers {
         const base64Data = btoa(binary);
         const mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
 
-        // Return response with both data and image content
+        // Return standard MCP CallToolResult with text summary, JSON metadata, and image content
         return {
-          toolResult: response,
           content: [
             {
               type: "text",
               text: `Beta feedback screenshot (${screenshot.width}x${screenshot.height}) - ${response.data.attributes.comment || 'No comment'}`
+            },
+            {
+              type: "text",
+              text: JSON.stringify(response, null, 2)
             },
             {
               type: "image",

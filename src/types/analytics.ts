@@ -1,11 +1,14 @@
-export type AnalyticsReportCategory = 
-  | 'APP_STORE_ENGAGEMENT' 
-  | 'APP_STORE_COMMERCE' 
-  | 'APP_USAGE' 
-  | 'FRAMEWORKS_USAGE' 
-  | 'PERFORMANCE';
+export const ANALYTICS_REPORT_CATEGORIES = [
+  'APP_STORE_ENGAGEMENT',
+  'APP_STORE_COMMERCE',
+  'APP_USAGE',
+  'FRAMEWORKS_USAGE',
+  'PERFORMANCE',
+] as const;
+export type AnalyticsReportCategory = (typeof ANALYTICS_REPORT_CATEGORIES)[number];
 
-export type AnalyticsAccessType = 'ONGOING' | 'ONE_TIME_SNAPSHOT';
+export const ANALYTICS_ACCESS_TYPES = ['ONGOING', 'ONE_TIME_SNAPSHOT'] as const;
+export type AnalyticsAccessType = (typeof ANALYTICS_ACCESS_TYPES)[number];
 
 export interface AnalyticsReportRequest {
   data: {
@@ -78,16 +81,41 @@ export interface ListAnalyticsReportSegmentsResponse {
 }
 
 // Sales and Finance Reports Types
-export type SalesReportType = 'SALES';
-export type SalesReportSubType = 'SUMMARY' | 'DETAILED';
-export type SalesReportFrequency = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export const SALES_REPORT_TYPES = [
+  'SALES',
+  'PRE_ORDER',
+  'NEWSSTAND',
+  'SUBSCRIPTION',
+  'SUBSCRIPTION_EVENT',
+  'SUBSCRIBER',
+  'INSTALLS',
+  'FIRST_ANNUAL',
+  'WIN_BACK_ELIGIBILITY',
+] as const;
+export type SalesReportType = (typeof SALES_REPORT_TYPES)[number];
+
+export const SALES_REPORT_SUB_TYPES = [
+  'SUMMARY',
+  'DETAILED',
+  'OPT_IN',
+  'SUMMARY_INSTALL_TYPE',
+  'SUMMARY_TERRITORY',
+  'SUMMARY_CHANNEL',
+] as const;
+export type SalesReportSubType = (typeof SALES_REPORT_SUB_TYPES)[number];
+
+export const SALES_REPORT_FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'] as const;
+export type SalesReportFrequency = (typeof SALES_REPORT_FREQUENCIES)[number];
+
+export const FINANCE_REPORT_TYPES = ['FINANCIAL', 'FINANCE_DETAIL'] as const;
+export type FinanceReportType = (typeof FINANCE_REPORT_TYPES)[number];
 
 export interface SalesReportResponse {
-  data: string; // CSV data
+  data: string; // Decompressed TSV data
 }
 
 export interface FinanceReportResponse {
-  data: string; // CSV data
+  data: string; // Decompressed TSV data
 }
 
 export interface SalesReportFilters {
@@ -96,10 +124,12 @@ export interface SalesReportFilters {
   reportSubType: SalesReportSubType;
   frequency: SalesReportFrequency;
   vendorNumber: string;
+  version?: string;
 }
 
 export interface FinanceReportFilters {
   reportDate: string;
   regionCode: string;
+  reportType: FinanceReportType;
   vendorNumber: string;
 }

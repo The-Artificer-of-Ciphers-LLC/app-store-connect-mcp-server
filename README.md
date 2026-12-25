@@ -2,7 +2,7 @@
 
 A Model Context Protocol (**MCP 2026-07-28**) server for interacting with the **App Store Connect API 4.x** (up to 4.6.1). Built on `@modelcontextprotocol/server` v2 with a stateless core, it runs natively on **Cloudflare Workers** (`blog.cloudflare.com/mcp-v2`), **Node.js 22+ stateless HTTP**, and **local stdio** using WebCrypto ES256 JWT signing and Web Standard `fetch`.
 
-[![Install MCP Server](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=app-store-connect&config=JTdCJTIyY29tbWFuZCUyMiUzQSUyMm5weCUyMC15JTIwYXBwc3RvcmUtY29ubmVjdC1tY3Atc2VydmVyJTIyJTdE)
+[![Install MCP Server](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=app-store-connect&config=eyJjb21tYW5kIjoibnB4IC15IGdpdGh1YjpUaGUtQXJ0aWZpY2VyLW9mLUNpcGhlcnMtTExDL2FwcC1zdG9yZS1jb25uZWN0LW1jcC1zZXJ2ZXIifQ%3D%3D)
 
 ## Overview
 
@@ -34,16 +34,25 @@ The App Store Connect MCP Server bridges AI assistants and Apple's App Store Con
 
 ## Installation
 
-### Using Smithery
+### Run Directly from GitHub (npx)
 
 ```bash
-npx @smithery/cli install appstore-connect-mcp-server --client claude
+npx -y github:The-Artificer-of-Ciphers-LLC/app-store-connect-mcp-server
 ```
 
-### Manual Installation
+### Install from GitHub (npm)
 
 ```bash
-npm install @joshuarileydev/app-store-connect-mcp-server
+npm install github:The-Artificer-of-Ciphers-LLC/app-store-connect-mcp-server
+```
+
+### Clone & Build from Source
+
+```bash
+git clone https://github.com/The-Artificer-of-Ciphers-LLC/app-store-connect-mcp-server.git
+cd app-store-connect-mcp-server
+npm install
+npm run build
 ```
 
 **Requirements:** Node.js 22+ (for local `stdio` / Node HTTP) or a Cloudflare Workers account (for remote `/mcp`).
@@ -61,7 +70,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
       "command": "npx",
       "args": [
         "-y",
-        "appstore-connect-mcp-server"
+        "github:The-Artificer-of-Ciphers-LLC/app-store-connect-mcp-server"
       ],
       "env": {
         "APP_STORE_CONNECT_KEY_ID": "YOUR_KEY_ID",
@@ -75,6 +84,24 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 ```
 
 You can also pass `APP_STORE_CONNECT_PRIVATE_KEY` instead of `APP_STORE_CONNECT_P8_PATH`.
+
+If running from a local clone after `npm run build`, point directly to the built entrypoint instead of `npx`:
+
+```json
+{
+  "mcpServers": {
+    "app-store-connect": {
+      "command": "node",
+      "args": ["/path/to/app-store-connect-mcp-server/dist/src/index.js"],
+      "env": {
+        "APP_STORE_CONNECT_KEY_ID": "YOUR_KEY_ID",
+        "APP_STORE_CONNECT_ISSUER_ID": "YOUR_ISSUER_ID",
+        "APP_STORE_CONNECT_P8_PATH": "/path/to/your/AuthKey_YOUR_KEY_ID.p8"
+      }
+    }
+  }
+}
+```
 
 ### 2. Cloudflare Workers (Stateless Remote `/mcp`)
 

@@ -205,20 +205,29 @@ export class BetaHandlers {
       try {
         const screenshot = screenshots[0];
         console.error(`Downloading screenshot from: ${screenshot.url.substring(0, 100)}...`);
-        const axios = (await import('axios')).default;
-        
-        const imageResponse = await axios.get(screenshot.url, {
-          responseType: 'arraybuffer',
-          timeout: 10000, // 10 second timeout
-          maxContentLength: 5 * 1024 * 1024, // 5MB max
+
+        const imageResponse = await fetch(screenshot.url, {
+          signal: AbortSignal.timeout(10_000),
           headers: {
             'User-Agent': 'App-Store-Connect-MCP-Server/1.0'
           }
         });
 
-        // Convert to base64
-        const base64Data = Buffer.from(imageResponse.data).toString('base64');
-        const mimeType = imageResponse.headers['content-type'] || 'image/jpeg';
+        if (!imageResponse.ok) {
+          throw new Error(`HTTP ${imageResponse.status} ${imageResponse.statusText}`);
+        }
+
+        const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+        if (bytes.byteLength > 5 * 1024 * 1024) {
+          throw new Error(`Screenshot exceeds 5MB limit (${bytes.byteLength} bytes)`);
+        }
+
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        const base64Data = btoa(binary);
+        const mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
 
         // Return response with both data and image content
         return {

@@ -512,7 +512,7 @@ Create a new analytics report request for an app.
 
 **Parameters:**
 - `appId` (required): The app ID
-- `accessType` (optional): `ONGOING` or `ONE_TIME_SNAPSHOT` (default: `ONGOING`)
+- `accessType` (optional): `ONGOING` or `ONE_TIME_SNAPSHOT` (default: `ONE_TIME_SNAPSHOT`)
 
 #### `list_analytics_reports`
 Get available analytics reports for a request.

@@ -2,43 +2,27 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import type { AppStoreConnectClient } from '../services/appstore-client.js';
 import type { AppStoreConnectConfig } from '../types/index.js';
 
-export type DomainToolRegistrar = (server: McpServer, client: AppStoreConnectClient) => void;
+import { registerAppTools } from './apps.js';
+import { registerBetaTools } from './beta.js';
+import { registerBundleTools } from './bundles.js';
+import { registerDeviceTools } from './devices.js';
+import { registerUserTools } from './users.js';
+import { registerAnalyticsTools } from './analytics.js';
+import { registerLocalizationTools } from './localizations.js';
+import { registerXcodeTools } from './xcode.js';
+import { registerV4Tools } from './v4-features.js';
 
-export function registerAppTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/apps.ts)
-}
-
-export function registerBetaTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/beta.ts)
-}
-
-export function registerBundleTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/bundles.ts)
-}
-
-export function registerDeviceTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/devices.ts)
-}
-
-export function registerUserTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/users.ts)
-}
-
-export function registerAnalyticsTools(
-  _server: McpServer,
-  _client: AppStoreConnectClient,
-  _config: AppStoreConnectConfig
-): void {
-  // Implemented by Wave 2B (src/tools/analytics.ts)
-}
-
-export function registerLocalizationTools(_server: McpServer, _client: AppStoreConnectClient): void {
-  // Implemented by Wave 2B (src/tools/localizations.ts)
-}
-
-export function registerXcodeTools(_server: McpServer): void {
-  // Implemented by Wave 2B (src/tools/xcode.ts)
-}
+export {
+  registerAppTools,
+  registerBetaTools,
+  registerBundleTools,
+  registerDeviceTools,
+  registerUserTools,
+  registerAnalyticsTools,
+  registerLocalizationTools,
+  registerXcodeTools,
+  registerV4Tools
+};
 
 export function registerAllTools(
   server: McpServer,
@@ -52,6 +36,7 @@ export function registerAllTools(
   registerUserTools(server, client);
   registerAnalyticsTools(server, client, config);
   registerLocalizationTools(server, client);
+  registerV4Tools(server, client);
 
   if (config.enableXcodeTools !== false) {
     registerXcodeTools(server);

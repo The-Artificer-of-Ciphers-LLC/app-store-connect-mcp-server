@@ -22,9 +22,12 @@ export class XcodeHandlers {
       throw new Error('Project path is required');
     }
 
-    const { exec } = await import('node:child_process');
-    const { promisify } = await import('node:util');
-    const { existsSync, statSync } = await import('node:fs');
+    const childProcessModule = 'node:child_process';
+    const utilModule = 'node:util';
+    const fsModule = 'node:fs';
+    const { exec } = (await import(childProcessModule)) as typeof import('node:child_process');
+    const { promisify } = (await import(utilModule)) as typeof import('node:util');
+    const { existsSync, statSync } = (await import(fsModule)) as typeof import('node:fs');
     const execAsync = promisify(exec);
 
     if (!existsSync(projectPath)) {

@@ -24,3 +24,6 @@ export * from './screenshots.js';
 
 // Localization types
 export * from './localizations.js';
+
+// App Store Connect API 4.x types
+export * from './v4-features.js';
